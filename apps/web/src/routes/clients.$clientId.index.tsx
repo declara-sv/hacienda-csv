@@ -7,11 +7,14 @@ import { RentaDefaultsHint } from '#/components/clients/RentaDefaultsHint'
 import { Breadcrumb } from '#/components/ui/Breadcrumb'
 import { Button, buttonClasses } from '#/components/ui/Button'
 import { EmptyState } from '#/components/ui/EmptyState'
-import { Input, Select } from '#/components/ui/Field'
+import { Field, Input, Select } from '#/components/ui/Field'
+import { Icon } from '#/components/ui/Icon'
 import { Notice } from '#/components/ui/Notice'
 import { PageHeader, Section } from '#/components/ui/PageHeader'
 import { PageSkeleton } from '#/components/ui/Skeleton'
+import { List, PageStack, Panel, rowPadClass } from '#/components/ui/Surface'
 import { useI18n } from '#/i18n/I18nProvider'
+import { cn } from '#/lib/cn'
 import { ApiError, clientsApi } from '#/lib/api-client'
 import { MONTHS_ES, formatPeriod, previousMonth } from '#/lib/format'
 import { rentaLabel, useRentaCatalog } from '#/lib/renta'
@@ -49,7 +52,7 @@ function ClientDetailPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <PageStack>
       <Breadcrumb
         items={[
           { label: t('menuClients'), to: '/clients' },
@@ -88,7 +91,7 @@ function ClientDetailPage() {
                   <Button
                     ref={editTriggerRef}
                     variant="secondary"
-                    icon={<Pencil className="size-4" strokeWidth={2} />}
+                    icon={<Icon as={Pencil} />}
                     aria-controls="client-fiscal"
                     onClick={() => {
                       setSaved(false)
@@ -137,14 +140,14 @@ function ClientDetailPage() {
             />
           ) : null}
 
-          <section
+          <Panel
+            as="section"
             id="client-fiscal"
             aria-labelledby="client-fiscal-heading"
-            className="rounded-container border border-line bg-surface-raised p-5 sm:p-6"
           >
             <h2
               id="client-fiscal-heading"
-              className="text-lg font-semibold text-ink"
+              className="text-section font-semibold text-ink"
             >
               {editing ? t('editClient') : t('clientFiscalTitle')}
             </h2>
@@ -160,14 +163,14 @@ function ClientDetailPage() {
                 <ClientFiscalData client={client} />
               )}
             </div>
-          </section>
+          </Panel>
 
           <Section title={t('filingPeriods')} description={t('periodsIntro')}>
             <PeriodsPanel client={client} />
           </Section>
         </>
       ) : null}
-    </div>
+    </PageStack>
   )
 }
 
@@ -214,8 +217,8 @@ function ClientFiscalData({ client }: { client: ClientDetail }) {
     <dl className="grid gap-4 sm:grid-cols-2">
       {items.map((item) => (
         <div key={item.label} className="space-y-0.5">
-          <dt className="text-sm font-semibold text-ink">{item.label}</dt>
-          <dd className="text-sm text-ink">{item.value}</dd>
+          <dt className="text-ui text-ink-muted">{item.label}</dt>
+          <dd className="text-ui font-semibold text-ink">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -283,9 +286,9 @@ function PeriodsPanel({ client }: { client: ClientDetail }) {
         aria-label={t('newPeriodLabel')}
         onSubmit={onSubmit}
       >
-        <label className="flex w-44 flex-col gap-1.5 text-sm font-semibold text-ink">
-          {t('periodMonth')}
+        <Field id="period-month" label={t('periodMonth')} className="w-44">
           <Select
+            id="period-month"
             name="month"
             value={month}
             onChange={(event) => setMonth(Number(event.target.value))}
@@ -296,10 +299,10 @@ function PeriodsPanel({ client }: { client: ClientDetail }) {
               </option>
             ))}
           </Select>
-        </label>
-        <label className="flex w-28 flex-col gap-1.5 text-sm font-semibold text-ink">
-          {t('periodYear')}
+        </Field>
+        <Field id="period-year" label={t('periodYear')} className="w-28">
           <Input
+            id="period-year"
             name="year"
             type="number"
             inputMode="numeric"
@@ -309,13 +312,11 @@ function PeriodsPanel({ client }: { client: ClientDetail }) {
             value={year}
             onChange={(event) => setYear(Number(event.target.value))}
           />
-        </label>
+        </Field>
         <Button
           type="submit"
           variant={existing ? 'secondary' : 'primary'}
-          icon={
-            existing ? <ArrowRight className="size-4" strokeWidth={2} /> : null
-          }
+          icon={existing ? <Icon as={ArrowRight} /> : null}
           loading={createPeriodMutation.isPending}
           loadingLabel={t('addingPeriod')}
         >
@@ -336,10 +337,7 @@ function PeriodsPanel({ client }: { client: ClientDetail }) {
           body={t('periodsEmptyBody')}
         />
       ) : (
-        <ul
-          className="divide-y divide-line overflow-hidden rounded-container border border-line bg-surface-raised"
-          aria-label={t('periodsListLabel')}
-        >
+        <List aria-label={t('periodsListLabel')}>
           {periods.map((period, index) => (
             <li
               key={period.id}
@@ -349,23 +347,25 @@ function PeriodsPanel({ client }: { client: ClientDetail }) {
               <Link
                 to="/clients/$clientId/periods/$periodId/uploads"
                 params={{ clientId: client.id, periodId: period.id }}
-                className="group flex items-center justify-between gap-4 px-4 py-3 transition hover:bg-accent-soft/50"
+                className={cn(
+                  'group flex items-center justify-between gap-4 transition hover:bg-accent-soft/50',
+                  rowPadClass,
+                )}
               >
                 <span className="font-semibold text-ink group-hover:text-accent">
                   {formatPeriod(period.year, period.month)}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+                <span className="inline-flex items-center gap-1.5 text-ui font-semibold text-accent">
                   {t('periodOpen')}
-                  <ArrowRight
-                    className="size-4 transition duration-200 group-hover:translate-x-0.5"
-                    strokeWidth={2}
-                    aria-hidden
+                  <Icon
+                    as={ArrowRight}
+                    className="transition duration-200 group-hover:translate-x-0.5"
                   />
                 </span>
               </Link>
             </li>
           ))}
-        </ul>
+        </List>
       )}
     </div>
   )

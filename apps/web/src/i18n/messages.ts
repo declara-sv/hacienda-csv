@@ -109,7 +109,6 @@ export const messages = {
     uploading: 'Subiendo',
     uploadError: 'No se pudo subir el archivo.',
     uploadsEmpty: 'Todavía no hay archivos en este período.',
-    uploadsEmptyBody: 'Sube los PDF de DTE del mes para empezar.',
     uploadsListLabel: 'Archivos del período',
     downloadCsv: 'Descargar',
     downloadArtifact: 'Descargar {name}',

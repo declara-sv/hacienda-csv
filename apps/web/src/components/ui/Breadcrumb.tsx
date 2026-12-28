@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useI18n } from '#/i18n/I18nProvider'
 import { Skeleton } from './Skeleton'
+import { Icon } from './Icon'
 import type { LinkProps } from '@tanstack/react-router'
 
 export type Crumb = {
@@ -14,17 +15,17 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
   const { t } = useI18n()
 
   return (
-    <nav aria-label={t('breadcrumbLabel')} className="text-sm">
+    <nav aria-label={t('breadcrumbLabel')} className="text-ui">
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((item, index) => {
           const last = index === items.length - 1
           return (
             <li key={index} className="flex items-center gap-1.5">
               {index > 0 ? (
-                <ChevronRight
-                  className="size-3.5 text-ink-muted"
-                  strokeWidth={2}
-                  aria-hidden
+                <Icon
+                  as={ChevronRight}
+                  kind="chip"
+                  className="text-ink-muted"
                 />
               ) : null}
               {item.label === null ? (

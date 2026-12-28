@@ -1,6 +1,7 @@
 import { AlertCircle, AlertTriangle, CheckCircle2, X } from 'lucide-react'
 import { useI18n } from '#/i18n/I18nProvider'
 import { cn } from '#/lib/cn'
+import { Icon } from './Icon'
 
 type NoticeProps = {
   variant: 'error' | 'success' | 'warning'
@@ -17,7 +18,7 @@ export function Notice({
 }: NoticeProps) {
   const { t } = useI18n()
   const isError = variant === 'error'
-  const Icon = isError
+  const glyph = isError
     ? AlertCircle
     : variant === 'warning'
       ? AlertTriangle
@@ -27,7 +28,7 @@ export function Notice({
     <div
       role={isError ? 'alert' : 'status'}
       className={cn(
-        'rise flex items-start gap-3 rounded-control px-3 py-2.5 text-sm',
+        'rise flex items-start gap-3 rounded-control px-4 py-3 text-ui',
         isError
           ? 'bg-danger-soft text-danger'
           : variant === 'warning'
@@ -36,16 +37,16 @@ export function Notice({
         className,
       )}
     >
-      <Icon className="mt-0.5 size-4 shrink-0" strokeWidth={2} aria-hidden />
-      <div className="flex-1">{children}</div>
+      <Icon as={glyph} className="mt-0.5" />
+      <div className="min-w-0 flex-1">{children}</div>
       {onDismiss ? (
         <button
           type="button"
           onClick={onDismiss}
           aria-label={t('dismiss')}
-          className="-m-1 rounded-control p-1 transition hover:bg-surface-raised/60"
+          className="-mx-2 -my-1.5 shrink-0 inline-flex size-8 items-center justify-center rounded-control transition hover:bg-surface-raised/60"
         >
-          <X className="size-4" aria-hidden />
+          <Icon as={X} />
         </button>
       ) : null}
     </div>

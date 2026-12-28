@@ -96,7 +96,7 @@ export function ClientForm({
 
   return (
     <form
-      className="grid gap-5 md:grid-cols-2"
+      className="grid gap-4 md:grid-cols-2"
       onSubmit={(event) => {
         event.preventDefault()
         setError(null)

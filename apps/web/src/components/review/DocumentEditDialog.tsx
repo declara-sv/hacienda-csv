@@ -4,6 +4,7 @@ import { RentaSelect } from '#/components/clients/RentaSelect'
 import { Button } from '#/components/ui/Button'
 import { Dialog } from '#/components/ui/Dialog'
 import { Field, Input, Select, fieldDescribedBy } from '#/components/ui/Field'
+import { Icon } from '#/components/ui/Icon'
 import { Notice } from '#/components/ui/Notice'
 import { useI18n } from '#/i18n/I18nProvider'
 import { ApiError } from '#/lib/api-client'
@@ -236,9 +237,13 @@ export function DocumentEditDialog({
       closeDisabled={saving}
       initialFocusId={id('tipoOperacionRenta')}
     >
-      <form className="space-y-6 px-5 py-5" onSubmit={onSubmit} noValidate>
+      <form
+        className="space-y-6 px-5 py-5 sm:px-6"
+        onSubmit={onSubmit}
+        noValidate
+      >
         <fieldset className="space-y-4">
-          <legend className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
+          <legend className="text-body font-semibold text-ink">
             {t('editGroupRenta')}
           </legend>
           <div className="grid gap-4 md:grid-cols-2">
@@ -274,7 +279,7 @@ export function DocumentEditDialog({
                     <Button
                       variant="ghost"
                       size="sm"
-                      icon={<RotateCcw className="size-4" strokeWidth={2} />}
+                      icon={<Icon as={RotateCcw} />}
                       onClick={() => set(item.field)('')}
                     >
                       {t('rentaResetToClient')}
@@ -287,7 +292,7 @@ export function DocumentEditDialog({
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
+          <legend className="text-body font-semibold text-ink">
             {t('editGroupType')}
           </legend>
           <Field id={id('tipoDte')} label={t('fieldTipoDte')}>
@@ -307,7 +312,7 @@ export function DocumentEditDialog({
 
         {groups.map((group) => (
           <fieldset key={group.title} className="space-y-4">
-            <legend className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
+            <legend className="text-body font-semibold text-ink">
               {t(group.title)}
             </legend>
             <div className="grid gap-4 md:grid-cols-2">
@@ -329,7 +334,7 @@ export function DocumentEditDialog({
                       inputMode={spec.money ? 'decimal' : undefined}
                       className={
                         spec.mono
-                          ? 'font-mono text-sm'
+                          ? 'font-mono text-ui'
                           : spec.money
                             ? 'text-right tabular-nums'
                             : undefined

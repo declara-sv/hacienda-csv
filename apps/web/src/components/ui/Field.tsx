@@ -1,8 +1,10 @@
 import { ChevronDown } from 'lucide-react'
 import { cn } from '#/lib/cn'
+import { Icon } from './Icon'
 import type {
   InputHTMLAttributes,
   ReactNode,
+  Ref,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react'
@@ -41,16 +43,16 @@ export function Field({
 }: FieldProps) {
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={id} className="text-sm font-semibold text-ink">
+      <label htmlFor={id} className="text-ui font-semibold text-ink">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
+        <p id={`${id}-error`} role="alert" className="text-ui text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-sm text-ink-muted">
+        <p id={`${id}-hint`} className="text-ui text-ink-muted">
           {hint}
         </p>
       ) : null}
@@ -66,7 +68,7 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }
 export function Input({ className, invalid, ...rest }: InputProps) {
   return (
     <input
-      className={cn(controlClass, 'h-10 text-base', className)}
+      className={cn(controlClass, 'h-10 text-body', className)}
       aria-invalid={invalid || undefined}
       {...rest}
     />
@@ -92,7 +94,7 @@ export function Select({
         className={cn(
           controlClass,
           'appearance-none pr-9',
-          controlSize === 'sm' ? 'h-8 text-sm' : 'h-10 text-base',
+          controlSize === 'sm' ? 'h-8 text-ui' : 'h-10 text-body',
           className,
         )}
         aria-invalid={invalid || undefined}
@@ -100,10 +102,9 @@ export function Select({
       >
         {children}
       </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
-        strokeWidth={2}
-        aria-hidden
+      <Icon
+        as={ChevronDown}
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted"
       />
     </div>
   )
@@ -116,8 +117,22 @@ type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 export function Textarea({ className, invalid, ...rest }: TextareaProps) {
   return (
     <textarea
-      className={cn(controlClass, 'min-h-28 py-2 text-base', className)}
+      className={cn(controlClass, 'min-h-28 py-2 text-body', className)}
       aria-invalid={invalid || undefined}
+      {...rest}
+    />
+  )
+}
+
+type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+  ref?: Ref<HTMLInputElement>
+}
+
+export function Checkbox({ className, ...rest }: CheckboxProps) {
+  return (
+    <input
+      type="checkbox"
+      className={cn('size-4 accent-accent', className)}
       {...rest}
     />
   )

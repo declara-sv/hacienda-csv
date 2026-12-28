@@ -6,7 +6,7 @@ import { meApi } from '#/lib/api-client'
 import { buttonClasses } from './ui/Button'
 
 const navLink =
-  'inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-ink transition duration-200 hover:bg-accent-soft sm:px-4'
+  'inline-flex h-9 items-center rounded-full px-3 text-ui font-semibold text-ink transition duration-200 hover:bg-accent-soft sm:px-4'
 
 const meQueryKey = ['me'] as const
 
@@ -25,7 +25,7 @@ function AccountName() {
 
   return (
     <span
-      className="hidden max-w-[20ch] truncate text-sm text-ink-muted md:block"
+      className="hidden max-w-[20ch] truncate text-ui text-ink-muted md:block"
       title={data.account.name}
     >
       {data.account.name}
@@ -38,21 +38,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface-raised">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <header className="sticky top-0 z-sticky border-b border-line bg-surface-raised">
+        <div className="page-gutter mx-auto flex h-header max-w-6xl items-center justify-between gap-4">
           <Link
             to="/"
-            className="flex items-center gap-2.5 rounded-control"
+            className="flex items-center gap-2 rounded-control"
             aria-label={t('appName')}
           >
             <span
-              className="inline-flex size-8 items-center justify-center rounded-control bg-accent font-title text-lg font-semibold text-accent-ink"
+              className="inline-flex size-8 items-center justify-center rounded-control bg-accent font-title text-section font-semibold text-accent-ink"
               aria-hidden
             >
               A
             </span>
             <span
-              className="font-title text-xl font-semibold text-ink"
+              className="font-title text-brand font-semibold text-ink"
               aria-hidden
             >
               Anexos<span className="text-accent">Fácil</span>
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 md:py-10">
+      <main className="page-gutter mx-auto w-full max-w-6xl flex-1 py-8 md:py-10">
         {children}
       </main>
     </div>

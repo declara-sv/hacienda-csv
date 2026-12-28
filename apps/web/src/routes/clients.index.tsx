@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Icon } from '#/components/ui/Icon'
 import { Button } from '#/components/ui/Button'
 import { EmptyState } from '#/components/ui/EmptyState'
 import { ClientForm } from '#/components/clients/ClientForm'
@@ -16,6 +17,7 @@ import { Input } from '#/components/ui/Field'
 import { Notice } from '#/components/ui/Notice'
 import { PageHeader } from '#/components/ui/PageHeader'
 import { TileGridSkeleton } from '#/components/ui/Skeleton'
+import { PageStack, Panel } from '#/components/ui/Surface'
 import { useI18n } from '#/i18n/I18nProvider'
 import { cn } from '#/lib/cn'
 import { ApiError, clientsApi } from '#/lib/api-client'
@@ -58,17 +60,14 @@ function ClientsHomePage() {
   }
 
   return (
-    <div className="space-y-8">
+    <PageStack>
       <PageHeader
         title={t('clientsTitle')}
         description={t('clientsIntro')}
         actions={
           // The form has its own Cancel; the empty state has its own button.
           !creating && !noClients ? (
-            <Button
-              icon={<Plus className="size-4" strokeWidth={2} />}
-              onClick={openCreate}
-            >
+            <Button icon={<Icon as={Plus} />} onClick={openCreate}>
               {t('createClient')}
             </Button>
           ) : null
@@ -91,16 +90,19 @@ function ClientsHomePage() {
         </Notice>
       ) : null}
 
-      <section aria-labelledby="clients-list-heading" className="space-y-4">
+      <section
+        aria-labelledby="clients-list-heading"
+        className="flex flex-col gap-4"
+      >
         <div
           className={cn(
-            'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between',
+            'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between',
             noClients && 'sr-only',
           )}
         >
           <h2
             id="clients-list-heading"
-            className="text-lg font-semibold text-ink"
+            className="text-section font-semibold text-ink"
           >
             {clientsQuery.isSuccess
               ? clients.length === 1
@@ -112,10 +114,9 @@ function ClientsHomePage() {
             <label htmlFor="clients-search" className="sr-only">
               {t('clientsSearch')}
             </label>
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted"
-              strokeWidth={2}
-              aria-hidden
+            <Icon
+              as={Search}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
             />
             <Input
               id="clients-search"
@@ -146,10 +147,7 @@ function ClientsHomePage() {
             body={t('clientsEmptyBody')}
             action={
               !creating ? (
-                <Button
-                  icon={<Plus className="size-4" strokeWidth={2} />}
-                  onClick={openCreate}
-                >
+                <Button icon={<Icon as={Plus} />} onClick={openCreate}>
                   {t('createClient')}
                 </Button>
               ) : undefined
@@ -184,7 +182,7 @@ function ClientsHomePage() {
           </ul>
         ) : null}
       </section>
-    </div>
+    </PageStack>
   )
 }
 
@@ -205,19 +203,18 @@ function ClientTile({ client }: { client: ClientSummary }) {
         <p className="truncate font-semibold text-ink transition group-hover:text-accent">
           {client.name}
         </p>
-        <p className="mt-0.5 text-sm tabular-nums text-ink-muted">
+        <p className="mt-0.5 text-ui tabular-nums text-ink-muted">
           {client.taxId}
         </p>
       </div>
-      <div className="flex items-center justify-between text-sm text-ink-muted">
+      <div className="flex items-center justify-between text-ui text-ink-muted">
         <span className="inline-flex items-center gap-1.5">
-          <CalendarDays className="size-4" strokeWidth={1.75} aria-hidden />
+          <Icon as={CalendarDays} kind="decorative" />
           {periods}
         </span>
-        <ArrowRight
-          className="size-4 text-accent transition duration-200 group-hover:translate-x-0.5"
-          strokeWidth={2}
-          aria-hidden
+        <Icon
+          as={ArrowRight}
+          className="text-accent transition duration-200 group-hover:translate-x-0.5"
         />
       </div>
     </Link>
@@ -234,12 +231,16 @@ function NewClientForm({
   const { t } = useI18n()
 
   return (
-    <section
+    <Panel
+      as="section"
       id="new-client"
       aria-labelledby="new-client-heading"
-      className="rise rounded-container border border-line bg-surface-raised p-5 shadow-raised sm:p-6"
+      className="rise"
     >
-      <h2 id="new-client-heading" className="text-lg font-semibold text-ink">
+      <h2
+        id="new-client-heading"
+        className="text-section font-semibold text-ink"
+      >
         {t('newClientTitle')}
       </h2>
       <div className="mt-4">
@@ -249,6 +250,6 @@ function NewClientForm({
           onSaved={onCreated}
         />
       </div>
-    </section>
+    </Panel>
   )
 }

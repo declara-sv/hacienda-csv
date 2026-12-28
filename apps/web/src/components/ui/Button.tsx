@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { cn } from '#/lib/cn'
+import { Icon } from './Icon'
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
@@ -16,8 +17,8 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 const sizes: Record<ButtonSize, string> = {
-  md: 'h-10 px-4 text-sm',
-  sm: 'h-8 px-3 text-sm',
+  md: 'h-10 px-4 text-ui',
+  sm: 'h-8 px-3 text-ui',
 }
 
 export function buttonClasses(
@@ -57,11 +58,13 @@ export function Button({
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading ? (
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-      ) : icon ? (
-        <span className="-ml-0.5 inline-flex" aria-hidden>
-          {icon}
+      {loading || icon ? (
+        // Optical inset, only when there is a label to balance.
+        <span
+          className={cn('inline-flex', Boolean(children) && '-ml-0.5')}
+          aria-hidden
+        >
+          {loading ? <Icon as={Loader2} className="animate-spin" /> : icon}
         </span>
       ) : null}
       {loading && loadingLabel ? loadingLabel : children}

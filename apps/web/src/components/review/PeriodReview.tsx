@@ -11,10 +11,13 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DocumentEditDialog } from './DocumentEditDialog'
 import { Button } from '#/components/ui/Button'
+import { Chip } from '#/components/ui/Chip'
 import { EmptyState } from '#/components/ui/EmptyState'
-import { Select } from '#/components/ui/Field'
+import { Checkbox, Field, Select } from '#/components/ui/Field'
+import { Icon } from '#/components/ui/Icon'
 import { Notice } from '#/components/ui/Notice'
 import { RowListSkeleton } from '#/components/ui/Skeleton'
+import { MetricTile } from '#/components/ui/Surface'
 import { useI18n } from '#/i18n/I18nProvider'
 import { ApiError, documentsApi } from '#/lib/api-client'
 import { cn } from '#/lib/cn'
@@ -27,6 +30,7 @@ import {
 import { formatCents, formatIsoDate, formatMoney, toCents } from '#/lib/format'
 import { rentaLabel, rentaOptionLabel, useRentaCatalog } from '#/lib/renta'
 import type { ClientRentaDefaults } from './DocumentEditDialog'
+import type { ChipTone } from '#/components/ui/Chip'
 import type { AnexoFilter, StatusFilter } from '#/lib/dte'
 import type { MessageKey } from '#/i18n/messages'
 import type {
@@ -60,22 +64,22 @@ const messageOf = (error: unknown, fallback: string) =>
 
 const statusConfig: Record<
   DocumentStatus,
-  { label: MessageKey; className: string; Icon: LucideIcon }
+  { label: MessageKey; tone: ChipTone; icon: LucideIcon }
 > = {
   Error: {
     label: 'reviewStatusError',
-    className: 'bg-danger-soft text-danger',
-    Icon: AlertCircle,
+    tone: 'danger',
+    icon: AlertCircle,
   },
   Warning: {
     label: 'reviewStatusWarning',
-    className: 'bg-warning-soft text-warning',
-    Icon: AlertTriangle,
+    tone: 'warning',
+    icon: AlertTriangle,
   },
   Ok: {
     label: 'reviewStatusOk',
-    className: 'bg-success-soft text-success',
-    Icon: CheckCircle2,
+    tone: 'success',
+    icon: CheckCircle2,
   },
 }
 
@@ -235,7 +239,8 @@ export function PeriodReview({
   }
 
   return (
-    <div className="space-y-5">
+    // isolate: the bulk bar must stay below the page's sticky generate bar.
+    <div className="isolate flex flex-col gap-4">
       {error ? (
         <div className="space-y-2">
           <Notice variant="error">{error}</Notice>
@@ -303,9 +308,9 @@ export function PeriodReview({
           ) : null}
 
           <div className="flex flex-wrap items-end gap-3">
-            <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
-              {t('reviewFilterStatus')}
+            <Field id="review-filter-status" label={t('reviewFilterStatus')}>
               <Select
+                id="review-filter-status"
                 value={statusFilter}
                 onChange={(event) =>
                   setStatusFilter(event.target.value as StatusFilter)
@@ -316,10 +321,10 @@ export function PeriodReview({
                 <option value="Warning">{t('reviewStatusWarning')}</option>
                 <option value="Ok">{t('reviewStatusOk')}</option>
               </Select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
-              {t('reviewFilterAnexo')}
+            </Field>
+            <Field id="review-filter-anexo" label={t('reviewFilterAnexo')}>
               <Select
+                id="review-filter-anexo"
                 value={anexoFilter}
                 onChange={(event) =>
                   setAnexoFilter(event.target.value as AnexoFilter)
@@ -330,8 +335,8 @@ export function PeriodReview({
                 <option value="2">{t('anexoLabel', { anexo: 2 })}</option>
                 <option value="none">{t('anexoNone')}</option>
               </Select>
-            </label>
-            <p className="pb-2 text-sm text-ink-muted" aria-live="polite">
+            </Field>
+            <p className="pb-2 text-ui text-ink-muted" aria-live="polite">
               {t('reviewShowing', {
                 shown: visible.length,
                 total: documents.length,
@@ -342,9 +347,9 @@ export function PeriodReview({
           {selected.size > 0 ? (
             <section
               aria-label={t('bulkLabel')}
-              className="z-[9] flex sm:sticky sm:top-36 flex-wrap items-center gap-2 rounded-control border border-accent bg-accent-soft px-3 py-2 shadow-raised"
+              className="z-sticky flex flex-wrap items-center gap-2 rounded-container border border-accent bg-accent-soft px-4 py-3 shadow-raised sm:sticky sm:top-36"
             >
-              <p className="mr-1 text-sm font-semibold text-ink">
+              <p className="mr-1 text-ui font-semibold text-ink">
                 {t('bulkSelected', { count: selected.size })}
               </p>
               <BulkRentaSelect
@@ -415,46 +420,44 @@ export function PeriodReview({
           {/* relative: the sr-only labels inside must not escape the scroll box
               and widen the whole page. */}
           <div className="relative overflow-x-auto rounded-container border border-line bg-surface-raised">
-            <table className="w-full min-w-[60rem] border-collapse text-left text-sm">
+            <table className="w-full min-w-[60rem] border-collapse text-left text-ui">
               <caption className="sr-only">{t('reviewTableCaption')}</caption>
-              <thead className="border-b border-line bg-surface-sunken/60 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <thead className="border-b border-line bg-surface-sunken/60 text-meta font-semibold text-ink-muted">
                 <tr>
-                  <th scope="col" className="w-10 px-3 py-2.5">
-                    <input
+                  <th scope="col" className="w-10 px-3 py-3">
+                    <Checkbox
                       ref={selectAllRef}
-                      type="checkbox"
-                      className="size-4 accent-[var(--accent)]"
                       checked={allVisibleSelected}
                       onChange={toggleAllVisible}
                       disabled={visibleIds.length === 0}
                       aria-label={t('reviewSelectAll')}
                     />
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     {t('colFecha')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     {t('colTipo')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     {t('colCodigoGeneracion')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     {t('colReceptor')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5 text-right">
+                  <th scope="col" className="px-3 py-3 text-right">
                     {t('colMontos')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     {t('colRenta')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     {t('colEstado')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     {t('colIncluido')}
                   </th>
-                  <th scope="col" className="px-3 py-2.5">
+                  <th scope="col" className="px-3 py-3">
                     <span className="sr-only">{t('colAcciones')}</span>
                   </th>
                 </tr>
@@ -480,7 +483,7 @@ export function PeriodReview({
               </tbody>
             </table>
             {visible.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-ink-muted">
+              <p className="px-4 py-6 text-center text-ui text-ink-muted">
                 {t('reviewNoMatches')}
               </p>
             ) : null}
@@ -516,23 +519,13 @@ function SummaryTile({
   tone?: 'default' | 'danger'
 }) {
   return (
-    <div
-      className={cn(
-        'rounded-container border bg-surface-raised px-4 py-3',
-        tone === 'danger' ? 'border-danger' : 'border-line',
-      )}
-    >
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd
-        className={cn(
-          'mt-0.5 text-xl font-semibold tabular-nums',
-          tone === 'danger' ? 'text-danger' : 'text-ink',
-        )}
-      >
-        {value}
-      </dd>
-      <dd className="text-sm text-ink-muted">{detail}</dd>
-    </div>
+    <MetricTile
+      label={label}
+      value={value}
+      detail={detail}
+      tone={tone}
+      emphasis="value"
+    />
   )
 }
 
@@ -554,7 +547,7 @@ function BulkRentaSelect({
   const { t } = useI18n()
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={id} className="shrink-0 text-sm text-ink">
+      <label htmlFor={id} className="shrink-0 text-ui text-ink">
         {label}
       </label>
       <Select
@@ -617,28 +610,26 @@ function DocumentRow({
         document.excluded && 'text-ink-muted',
       )}
     >
-      <td className="px-3 py-2.5">
-        <input
-          type="checkbox"
-          className="size-4 accent-[var(--accent)]"
+      <td className="px-3 py-3">
+        <Checkbox
           checked={selected}
           onChange={onToggleSelected}
           aria-label={t('reviewSelectDocument', { reference })}
         />
       </td>
-      <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">
+      <td className="whitespace-nowrap px-3 py-3 tabular-nums">
         {formatIsoDate(document.fechaEmision) || '—'}
         {document.horaEmision ? (
-          <span className="block text-xs text-ink-muted">
+          <span className="block text-meta text-ink-muted">
             {document.horaEmision}
           </span>
         ) : null}
       </td>
-      <td className="px-3 py-2.5">
+      <td className="px-3 py-3">
         <span className="whitespace-nowrap font-semibold">
           {dteTypeLabel(document.tipoDte)}
         </span>
-        <span className="block whitespace-nowrap text-xs text-ink-muted">
+        <span className="block whitespace-nowrap text-meta text-ink-muted">
           {document.anexo ? (
             t('anexoLabel', { anexo: document.anexo })
           ) : (
@@ -646,39 +637,39 @@ function DocumentRow({
           )}
         </span>
         <span
-          className="block max-w-36 truncate text-xs text-ink-muted"
+          className="block max-w-36 truncate text-meta text-ink-muted"
           title={document.originalFileName}
         >
           {document.originalFileName}
         </span>
       </td>
-      <td className="px-3 py-2.5">
+      <td className="px-3 py-3">
         {document.codigoGeneracion ? (
           <CopyableCode value={document.codigoGeneracion} />
         ) : (
           <span className="text-ink-muted">—</span>
         )}
       </td>
-      <td className="px-3 py-2.5">
+      <td className="px-3 py-3">
         <span className="block max-w-44 break-words">
           {document.receptorNombre ?? '—'}
         </span>
         <ReceptorIds document={document} />
       </td>
-      <td className="px-3 py-2.5 text-right">
+      <td className="px-3 py-3 text-right">
         <span className="block whitespace-nowrap font-semibold tabular-nums">
           {formatMoney(document.total)}
         </span>
         {parts.map((part) => (
           <span
             key={part.key}
-            className="block whitespace-nowrap text-xs text-ink-muted tabular-nums"
+            className="block whitespace-nowrap text-meta text-ink-muted tabular-nums"
           >
             {part.label} {formatMoney(part.value)}
           </span>
         ))}
       </td>
-      <td className="px-3 py-2.5">
+      <td className="px-3 py-3">
         <span className="flex flex-col gap-1">
           <RentaCell
             prefix={t('rentaOperacionShort')}
@@ -694,31 +685,29 @@ function DocumentRow({
           />
         </span>
       </td>
-      <td className="px-3 py-2.5">
+      <td className="px-3 py-3">
         <IssuesCell document={document} />
       </td>
-      <td className="px-3 py-2.5">
+      <td className="px-3 py-3">
         <label className="inline-flex items-center gap-2">
-          <input
-            type="checkbox"
+          <Checkbox
             role="switch"
-            className="size-4 accent-[var(--accent)]"
             checked={!document.excluded}
             disabled={disabled || togglingIncluded}
             onChange={onToggleIncluded}
             aria-label={t('reviewIncludeDocument', { reference })}
           />
-          <span className="text-xs" aria-hidden>
+          <span className="text-meta" aria-hidden>
             {document.excluded ? t('reviewExcluded') : t('reviewIncluded')}
           </span>
         </label>
       </td>
-      <td className="px-2 py-2">
+      <td className="px-3 py-3">
         <Button
           id={editTriggerId(document.id)}
           variant="ghost"
           size="sm"
-          icon={<Pencil className="size-4" strokeWidth={2} />}
+          icon={<Icon as={Pencil} />}
           disabled={disabled}
           aria-label={t('reviewEditDocument', { reference })}
           title={t('edit')}
@@ -738,8 +727,12 @@ function ReceptorIds({ document }: { document: DocumentDto }) {
   ].filter(Boolean)
   if (ids.length === 0) return null
   return (
-    <span className="block text-xs tabular-nums text-ink-muted">
-      {ids.join(' · ')}
+    <span className="block text-meta tabular-nums text-ink-muted">
+      {ids.map((id) => (
+        <span key={id} className="block whitespace-nowrap">
+          {id}
+        </span>
+      ))}
     </span>
   )
 }
@@ -755,12 +748,12 @@ function CopyableCode({ value }: { value: string }) {
 
   return (
     <span className="flex items-start gap-1">
-      <code className="block w-[19ch] select-all break-all font-mono text-xs leading-5 text-ink">
+      <code className="block w-[19ch] select-all break-all font-mono text-meta leading-5 text-ink">
         {value}
       </code>
       <button
         type="button"
-        className="-my-0.5 rounded-control p-1 text-ink-muted transition hover:bg-accent-soft hover:text-accent"
+        className="-my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-control text-ink-muted transition hover:bg-accent-soft hover:text-accent"
         aria-label={copied ? t('copied') : t('copyCode', { code: value })}
         title={copied ? t('copied') : t('copy')}
         onClick={() => {
@@ -776,9 +769,9 @@ function CopyableCode({ value }: { value: string }) {
         }}
       >
         {copied ? (
-          <Check className="size-3.5" strokeWidth={2} aria-hidden />
+          <Icon as={Check} kind="chip" />
         ) : (
-          <Copy className="size-3.5" strokeWidth={2} aria-hidden />
+          <Icon as={Copy} kind="chip" />
         )}
       </button>
     </span>
@@ -799,7 +792,7 @@ function RentaCell({
   const { t } = useI18n()
   if (!code) {
     return (
-      <span className="whitespace-nowrap text-xs">
+      <span className="whitespace-nowrap text-meta">
         <span className="text-ink-muted">{prefix} </span>
         <span className="font-semibold text-danger">{t('rentaMissing')}</span>
       </span>
@@ -808,21 +801,14 @@ function RentaCell({
   const label = rentaLabel(entries, code)
   return (
     <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap text-meta"
       title={label}
     >
       <span className="text-ink-muted">{prefix}</span>
       <span className="font-semibold tabular-nums text-ink">{code}</span>
-      <span
-        className={cn(
-          'rounded-full px-1.5 py-px text-[11px] font-semibold',
-          overridden
-            ? 'bg-accent-soft text-accent'
-            : 'bg-surface-sunken text-ink-muted',
-        )}
-      >
+      <Chip size="sm" tone={overridden ? 'accent' : 'neutral'}>
         {overridden ? t('rentaOverride') : t('rentaFromClient')}
-      </span>
+      </Chip>
       <span className="sr-only">{label}</span>
     </span>
   )
@@ -830,26 +816,20 @@ function RentaCell({
 
 function IssuesCell({ document }: { document: DocumentDto }) {
   const { t } = useI18n()
-  const { label, className, Icon } = statusConfig[document.status]
+  const { label, tone, icon } = statusConfig[document.status]
   const chip = (
-    <span
-      className={cn(
-        'inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold',
-        className,
-      )}
-    >
-      <Icon className="size-3.5" strokeWidth={2} aria-hidden />
+    <Chip tone={tone} icon={icon}>
       {t(label)}
       {document.issues.length > 0 ? ` (${document.issues.length})` : null}
-    </span>
+    </Chip>
   )
   const badges = (
     <span className="mt-1 flex flex-wrap gap-1">
       {document.edited ? (
-        <span className="text-xs text-ink-muted">{t('reviewEdited')}</span>
+        <span className="text-meta text-ink-muted">{t('reviewEdited')}</span>
       ) : null}
       {document.extractionMethod === 'Ai' ? (
-        <span className="text-xs text-ink-muted">{t('reviewReadByAi')}</span>
+        <span className="text-meta text-ink-muted">{t('reviewReadByAi')}</span>
       ) : null}
     </span>
   )
@@ -871,7 +851,7 @@ function IssuesCell({ document }: { document: DocumentDto }) {
         <span className="sr-only">{t('reviewShowIssues')}</span>
         <span
           className={cn(
-            'mt-1 line-clamp-2 text-xs group-open:hidden',
+            'mt-1 line-clamp-2 text-meta group-open:hidden',
             document.status === 'Error' ? 'text-danger' : 'text-warning',
           )}
           aria-hidden
@@ -879,12 +859,12 @@ function IssuesCell({ document }: { document: DocumentDto }) {
           {document.issues[0]?.message}
         </span>
       </summary>
-      <ul className="mt-2 space-y-1.5">
+      <ul className="mt-2 space-y-1">
         {document.issues.map((issue, index) => (
           <li
             key={`${issue.code}-${index}`}
             className={cn(
-              'text-xs',
+              'text-meta',
               issue.severity === 'Error' ? 'text-danger' : 'text-warning',
             )}
           >
