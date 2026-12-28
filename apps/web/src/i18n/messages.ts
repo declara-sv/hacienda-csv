@@ -26,7 +26,8 @@ export const messages = {
     notFoundTitle: 'No encontramos esta página.',
     notFoundBody: 'Revisa la dirección o vuelve al listado de clientes.',
 
-    authPanelTitle: 'Los anexos de ventas del F-07, sin teclear un DTE.',
+    // \u2060 keeps "F-07" on one line; a plain hyphen allows a break after it.
+    authPanelTitle: 'Los anexos de ventas del F-\u206007, sin teclear un DTE.',
     authPanelBody:
       'Sube los PDF del mes, revisa lo que se leyó y descarga el Anexo 1 y el Anexo 2 listos para Hacienda.',
     authPanelPoint1: 'Un período por cliente y por mes',

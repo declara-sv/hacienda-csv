@@ -263,7 +263,7 @@ export function PeriodReview({
       {documents.length > 0 ? (
         <>
           <dl
-            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
             aria-label={t('reviewSummaryLabel')}
           >
             <SummaryTile

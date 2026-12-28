@@ -10,7 +10,10 @@ export function Skeleton({ className }: { className?: string }) {
 /** Skeleton for a grid of tiles matching the client and period lists. */
 export function TileGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
+    <div
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
+      aria-hidden
+    >
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}

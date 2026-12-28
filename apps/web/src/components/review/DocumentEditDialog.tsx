@@ -246,7 +246,7 @@ export function DocumentEditDialog({
           <legend className="text-body font-semibold text-ink">
             {t('editGroupRenta')}
           </legend>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {renta.map((item) => {
               const hint = state[item.field]
                 ? t('rentaOverrideHint')
@@ -315,7 +315,7 @@ export function DocumentEditDialog({
             <legend className="text-body font-semibold text-ink">
               {t(group.title)}
             </legend>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {group.fields.map((spec) => {
                 const fieldId = id(spec.field)
                 const fieldError = fieldErrors[spec.field]

@@ -19,7 +19,7 @@ export function AuthLayout({ footer, children }: AuthLayoutProps) {
   ]
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16">
       <aside className="rise hidden rounded-container bg-accent panel-pad text-accent-ink lg:sticky lg:top-24 lg:block">
         <p className="font-title text-display">{t('authPanelTitle')}</p>
         <p className="mt-4 max-w-[38ch] text-body leading-relaxed text-accent-ink/85">

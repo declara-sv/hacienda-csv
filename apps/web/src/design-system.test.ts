@@ -39,6 +39,13 @@ const rules: Array<{ name: string; pattern: RegExp; allow?: string[] }> = [
   },
   { name: 'layers: z-sticky or z-overlay', pattern: /(?<![\w-])z-\d+/g },
   {
+    // Without a base column the track grows to its longest unbroken line and
+    // the page scrolls sideways on phones.
+    name: 'grids: responsive columns start from a base grid-cols',
+    pattern:
+      /(?<=['"`])(?=[^'"`]*\b(?:sm|md|lg|xl):grid-cols-)(?![^'"`]*(?<![:\w-])grid-cols-)[^'"`]*/g,
+  },
+  {
     name: 'spacing: 4px grid (6px icon gap and 2px nudges excepted)',
     pattern:
       /\b(?:space-[xy]-1\.5|(?:gap|space-[xy]|[pm][xytblr]?)-[2-9]\.5)\b/g,
