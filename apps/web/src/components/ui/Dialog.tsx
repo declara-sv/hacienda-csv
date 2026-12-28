@@ -3,6 +3,7 @@ import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '#/i18n/I18nProvider'
 import { cn } from '#/lib/cn'
+import { Icon } from './Icon'
 import type { ReactNode } from 'react'
 
 const focusableSelector = [
@@ -95,7 +96,7 @@ export function Dialog({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-overlay flex items-end justify-center bg-scrim sm:items-center sm:p-6">
       <div
         ref={panelRef}
         role="dialog"
@@ -109,13 +110,13 @@ export function Dialog({
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
           <div className="min-w-0 space-y-1">
-            <h2 id={titleId} className="text-lg font-semibold text-ink">
+            <h2 id={titleId} className="text-section font-semibold text-ink">
               {title}
             </h2>
             {description ? (
-              <p id={descriptionId} className="text-sm text-ink-muted">
+              <p id={descriptionId} className="text-ui text-ink-muted">
                 {description}
               </p>
             ) : null}
@@ -125,9 +126,9 @@ export function Dialog({
             onClick={onClose}
             disabled={closeDisabled}
             aria-label={t('dialogClose')}
-            className="-m-1 rounded-control p-1.5 text-ink-muted transition hover:bg-accent-soft hover:text-accent disabled:opacity-60"
+            className="-m-2 shrink-0 inline-flex size-8 items-center justify-center rounded-control text-ink-muted transition hover:bg-accent-soft hover:text-accent disabled:opacity-60"
           >
-            <X className="size-4" aria-hidden />
+            <Icon as={X} />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>

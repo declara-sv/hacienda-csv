@@ -5,6 +5,7 @@ import { PeriodDocuments } from '#/components/uploads/PeriodDocuments'
 import { buttonClasses } from '#/components/ui/Button'
 import { Breadcrumb } from '#/components/ui/Breadcrumb'
 import { PageHeader } from '#/components/ui/PageHeader'
+import { PageStack } from '#/components/ui/Surface'
 import { useI18n } from '#/i18n/I18nProvider'
 import { clientsApi } from '#/lib/api-client'
 import { formatPeriod } from '#/lib/format'
@@ -29,7 +30,7 @@ function UploadsPage() {
   const periodLabel = period ? formatPeriod(period.year, period.month) : null
 
   return (
-    <div className="space-y-8">
+    <PageStack>
       <Breadcrumb
         items={[
           { label: t('menuClients'), to: '/clients' },
@@ -93,6 +94,6 @@ function UploadsPage() {
             : null
         }
       />
-    </div>
+    </PageStack>
   )
 }

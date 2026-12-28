@@ -1,7 +1,10 @@
 import { Loader2, UploadCloud } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '#/components/ui/Button'
+import { Icon } from '#/components/ui/Icon'
+import { List, rowPadClass } from '#/components/ui/Surface'
 import { useI18n } from '#/i18n/I18nProvider'
+import { cn } from '#/lib/cn'
 import { ApiError, uploadsApi } from '#/lib/api-client'
 import { detectSourceFileKind, formatBytes } from '#/lib/format'
 import type { SourceFileKind } from '#/lib/format'
@@ -162,7 +165,7 @@ export function MultiFileUpload({
       <button
         type="button"
         disabled={disabled}
-        className="flex w-full flex-col items-center gap-1 rounded-control border-2 border-dashed border-line-strong bg-surface-raised px-4 py-4 text-center transition hover:border-accent hover:bg-accent-soft/40 disabled:opacity-60 sm:flex-row sm:justify-center sm:gap-3"
+        className="flex w-full flex-col items-center gap-2 rounded-control border border-dashed border-line-strong bg-surface-raised px-4 py-6 text-center transition hover:border-accent hover:bg-accent-soft/40 disabled:opacity-60 sm:flex-row sm:justify-center sm:gap-3"
         onClick={() => inputRef.current?.click()}
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
@@ -171,25 +174,29 @@ export function MultiFileUpload({
         }}
       >
         {busy ? (
-          <Loader2 className="size-5 animate-spin text-accent" aria-hidden />
+          <Icon
+            as={Loader2}
+            kind="feature"
+            className="animate-spin text-accent"
+          />
         ) : (
-          <UploadCloud className="size-5 text-accent" aria-hidden />
+          <Icon as={UploadCloud} kind="feature" className="text-accent" />
         )}
         <span className="font-semibold text-ink">{t('dropzoneTitle')}</span>
-        <span className="text-sm text-ink-muted">{t('dropzoneHint')}</span>
+        <span className="text-ui text-ink-muted">{t('dropzoneHint')}</span>
       </button>
       {queue.length > 0 ? (
-        <ul
-          className="divide-y divide-line rounded-control border border-line"
-          aria-label={t('uploadQueue')}
-        >
+        <List inset aria-label={t('uploadQueue')}>
           {queue.map((entry) => (
             <li
               key={entry.id}
-              className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center"
+              className={cn(
+                'flex flex-col gap-2 sm:flex-row sm:items-center',
+                rowPadClass,
+              )}
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-ink">
+                <p className="truncate text-ui font-semibold text-ink">
                   {entry.file.name}
                   <span className="font-normal text-ink-muted">
                     {' · '}
@@ -197,11 +204,11 @@ export function MultiFileUpload({
                   </span>
                 </p>
                 {entry.error ? (
-                  <p role="alert" className="text-sm text-danger">
+                  <p role="alert" className="text-ui text-danger">
                     {entry.error}
                   </p>
                 ) : (
-                  <p role="status" className="text-sm text-ink-muted">
+                  <p role="status" className="text-ui text-ink-muted">
                     {entry.state === 'uploading'
                       ? t('uploading')
                       : t('statusPending')}
@@ -239,10 +246,10 @@ export function MultiFileUpload({
               </div>
             </li>
           ))}
-        </ul>
+        </List>
       ) : null}
       {refreshError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-ui text-danger">
           {t('uploadRefreshError')}
         </p>
       ) : null}

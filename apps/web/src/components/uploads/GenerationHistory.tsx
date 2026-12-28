@@ -6,10 +6,13 @@ import type {
 } from '#/lib/api-types'
 import type { MessageKey } from '#/i18n/messages'
 import { Button } from '#/components/ui/Button'
+import { Chip } from '#/components/ui/Chip'
 import { EmptyState } from '#/components/ui/EmptyState'
+import { Icon } from '#/components/ui/Icon'
 import { Notice } from '#/components/ui/Notice'
 import { RowListSkeleton } from '#/components/ui/Skeleton'
 import { StatusChip } from '#/components/ui/StatusChip'
+import { Panel } from '#/components/ui/Surface'
 import { useI18n } from '#/i18n/I18nProvider'
 import { formatDateTime } from '#/lib/format'
 import { cn } from '#/lib/cn'
@@ -74,27 +77,24 @@ export function GenerationHistory({
           (file) => file.status === 'Failed',
         ).length
         return (
-          <article
+          <Panel
+            as="article"
             key={run.id}
-            className={cn(
-              'space-y-4 rounded-container border bg-surface-raised p-4 sm:p-5',
-              latestCompleted ? 'border-accent' : 'border-line',
-            )}
+            border={latestCompleted ? 'accent' : 'line'}
+            className="flex flex-col gap-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
-                <h3 className="text-base font-semibold text-ink">
+                <h3 className="text-body font-semibold text-ink">
                   {t('generationVersion', { version: run.version })}
                 </h3>
                 {latestCompleted ? (
-                  <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
-                    {t('generationLatestCompleted')}
-                  </span>
+                  <Chip tone="accent">{t('generationLatestCompleted')}</Chip>
                 ) : null}
               </div>
               <StatusChip status={run.status} />
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-ink-muted">
               <p>
                 {t('generationCreated', {
                   date: formatDateTime(run.createdAtUtc),
@@ -136,13 +136,13 @@ export function GenerationHistory({
               </Notice>
             ) : null}
             {run.artifacts.length > 0 ? (
-              <ul className="space-y-2 border-t border-line pt-3">
+              <ul className="flex flex-col gap-2 border-t border-line pt-4">
                 {run.artifacts.map((artifact) => (
                   <li
                     key={artifact.id}
                     className="flex flex-wrap items-center justify-between gap-3"
                   >
-                    <span className="min-w-0 text-sm">
+                    <span className="min-w-0 text-ui">
                       <span className="break-all font-semibold text-ink">
                         {artifact.fileName}
                       </span>
@@ -158,7 +158,7 @@ export function GenerationHistory({
                     <Button
                       variant="secondary"
                       size="sm"
-                      icon={<Download className="size-4" />}
+                      icon={<Icon as={Download} />}
                       loading={downloadingArtifactIds?.has(artifact.id)}
                       loadingLabel={t('downloading')}
                       aria-label={t('downloadArtifact', {
@@ -173,25 +173,24 @@ export function GenerationHistory({
               </ul>
             ) : null}
             {run.files.length > 0 ? (
-              <details className="group border-t border-line pt-3">
-                <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-control text-sm font-semibold text-ink">
-                  <ChevronRight
-                    className="size-4 text-ink-muted transition group-open:rotate-90"
-                    strokeWidth={2}
-                    aria-hidden
+              <details className="group border-t border-line pt-4">
+                <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-control text-ui font-semibold text-ink">
+                  <Icon
+                    as={ChevronRight}
+                    className="text-ink-muted transition group-open:rotate-90"
                   />
                   {t('generationFiles', { count: run.files.length })}
                 </summary>
                 <ul className="mt-3 divide-y divide-line">
                   {run.files.map((file, index) => (
-                    <li key={`${run.id}-${index}`} className="py-2 text-sm">
+                    <li key={`${run.id}-${index}`} className="py-3 text-ui">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="min-w-0 break-all text-ink">
                           {file.originalFileName}
                         </span>
                         <span
                           className={cn(
-                            'text-xs font-semibold',
+                            'text-meta font-semibold',
                             file.status === 'Failed'
                               ? 'text-danger'
                               : 'text-ink-muted',
@@ -210,7 +209,7 @@ export function GenerationHistory({
                 </ul>
               </details>
             ) : null}
-          </article>
+          </Panel>
         )
       })}
     </div>

@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Clock,
   FileText,
-  Inbox,
   Loader2,
   RefreshCw,
   RotateCw,
@@ -24,10 +23,11 @@ import {
   documentsQueryKey,
 } from '#/components/review/PeriodReview'
 import { Button } from '#/components/ui/Button'
-import { EmptyState } from '#/components/ui/EmptyState'
+import { Icon } from '#/components/ui/Icon'
 import { Notice } from '#/components/ui/Notice'
 import { Section } from '#/components/ui/PageHeader'
 import { RowListSkeleton } from '#/components/ui/Skeleton'
+import { List, MetricTile, Panel, rowPadClass } from '#/components/ui/Surface'
 import { useI18n } from '#/i18n/I18nProvider'
 import { ApiError, documentsApi, runsApi, uploadsApi } from '#/lib/api-client'
 import { summarizeDocuments } from '#/lib/dte'
@@ -367,7 +367,7 @@ export function PeriodDocuments({
     : null
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-8">
       {mutationError ? (
         <Notice variant="error" onDismiss={() => setMutationError(null)}>
           {mutationError}
@@ -375,7 +375,7 @@ export function PeriodDocuments({
       ) : null}
 
       <dl
-        className="grid gap-3 sm:grid-cols-3"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
         aria-label={t('periodStatusLabel')}
       >
         <StatusTile
@@ -439,14 +439,15 @@ export function PeriodDocuments({
         />
       </dl>
 
-      <section
+      <Panel
+        as="section"
+        padding="compact"
+        border={generateBlockedReason ? 'line' : 'accent'}
+        elevated
         aria-label={t('periodGenerateLabel')}
-        className={cn(
-          'z-10 flex flex-col sm:sticky sm:top-16 gap-3 rounded-container border bg-surface-raised px-4 py-3 text-ink shadow-raised sm:flex-row sm:items-center sm:justify-between',
-          generateBlockedReason ? 'border-line-strong' : 'border-accent',
-        )}
+        className="z-sticky flex flex-col gap-3 sm:sticky sm:top-header sm:flex-row sm:items-center sm:justify-between"
       >
-        <div className="min-w-0 text-sm" aria-live="polite">
+        <div className="min-w-0 text-ui" aria-live="polite">
           <p id="generate-blocked" className="font-semibold">
             {blockedMessage ?? readyMessage}
           </p>
@@ -462,14 +463,14 @@ export function PeriodDocuments({
           {summary.blockingErrors > 0 ? (
             <button
               type="button"
-              className="rounded-control px-1 text-sm font-semibold text-accent underline underline-offset-2"
+              className="rounded-control px-1 text-ui font-semibold text-accent underline underline-offset-2"
               onClick={showErrors}
             >
               {t('generateShowErrors')}
             </button>
           ) : null}
           <Button
-            icon={<Sparkles className="size-4" strokeWidth={2} />}
+            icon={<Icon as={Sparkles} />}
             loading={creatingRun}
             loadingLabel={t('generating')}
             disabled={generateBlockedReason !== null}
@@ -482,23 +483,26 @@ export function PeriodDocuments({
             {t('generateCsv')}
           </Button>
         </div>
-      </section>
+      </Panel>
 
-      <section
+      <Panel
+        as="section"
+        padding="panel"
         aria-labelledby="period-files-heading"
-        className="space-y-3 rounded-container border border-line bg-surface-raised p-4"
+        className="flex flex-col gap-4"
       >
         <div className="flex items-center justify-between gap-3">
           <h2
             id="period-files-heading"
-            className="text-lg font-semibold text-ink"
+            className="text-section font-semibold text-ink"
           >
             {t('documentsTitle')}
           </h2>
           <Button
             variant="ghost"
             size="sm"
-            icon={<RefreshCw className="size-4" strokeWidth={2} />}
+            className="-mr-3"
+            icon={<Icon as={RefreshCw} />}
             onClick={refetchAll}
           >
             {t('refresh')}
@@ -536,18 +540,11 @@ export function PeriodDocuments({
         ) : null}
 
         {uploadsQuery.isSuccess && uploads.length === 0 ? (
-          <EmptyState
-            icon={Inbox}
-            title={t('uploadsEmpty')}
-            body={t('uploadsEmptyBody')}
-          />
+          <p className="text-ui text-ink-muted">{t('uploadsEmpty')}</p>
         ) : null}
 
         {listedUploads.length > 0 ? (
-          <ul
-            className="divide-y divide-line rounded-control border border-line"
-            aria-label={t('uploadsListLabel')}
-          >
+          <List inset aria-label={t('uploadsListLabel')}>
             {listedUploads.map((upload, index) => {
               const lockedByActiveRun = idsInActiveRuns.has(upload.id)
               const deleting =
@@ -563,17 +560,20 @@ export function PeriodDocuments({
               return (
                 <li
                   key={upload.id}
-                  className="rise flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-start sm:gap-4"
+                  className={cn(
+                    'rise flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4',
+                    rowPadClass,
+                  )}
                   style={{ '--i': Math.min(index, 8) } as CSSProperties}
                 >
                   <div className="flex min-w-0 flex-1 items-start gap-3">
-                    <FileText
-                      className="mt-0.5 size-4 shrink-0 text-ink-muted"
-                      strokeWidth={1.75}
-                      aria-hidden
+                    <Icon
+                      as={FileText}
+                      kind="decorative"
+                      className="mt-0.5 text-ink-muted"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-ink">
+                      <p className="truncate text-ui font-semibold text-ink">
                         {upload.originalFileName}
                         <span className="font-normal text-ink-muted">
                           {' · '}
@@ -583,14 +583,14 @@ export function PeriodDocuments({
                       </p>
                       <ExtractionStatusLine upload={upload} />
                       {latestCompletedRunId ? (
-                        <p className="text-xs text-ink-muted">
+                        <p className="text-meta text-ink-muted">
                           {upload.includedInLatestRun
                             ? t('documentIncluded')
                             : t('documentNotIncluded')}
                         </p>
                       ) : null}
                       {lockedByActiveRun ? (
-                        <p className="text-xs text-ink-muted">
+                        <p className="text-meta text-ink-muted">
                           {t('documentDeleteBlocked')}
                         </p>
                       ) : null}
@@ -603,7 +603,7 @@ export function PeriodDocuments({
                       <Button
                         variant="secondary"
                         size="sm"
-                        icon={<RotateCw className="size-4" strokeWidth={2} />}
+                        icon={<Icon as={RotateCw} />}
                         loading={
                           reextractMutation.isPending &&
                           reextractMutation.variables === upload.id
@@ -621,7 +621,7 @@ export function PeriodDocuments({
 
                     {confirmingDeleteId === upload.id ? (
                       <>
-                        <span className="text-sm text-ink">
+                        <span className="text-ui text-ink">
                           {t('documentDeleteQuestion')}
                         </span>
                         <Button
@@ -651,7 +651,7 @@ export function PeriodDocuments({
                         id={deleteTriggerId(upload.id)}
                         variant="ghost"
                         size="sm"
-                        icon={<Trash2 className="size-4" strokeWidth={2} />}
+                        icon={<Icon as={Trash2} />}
                         disabled={deleteBlocked}
                         aria-label={t('documentDelete', {
                           name: upload.originalFileName,
@@ -665,7 +665,7 @@ export function PeriodDocuments({
                 </li>
               )
             })}
-          </ul>
+          </List>
         ) : null}
 
         {readUploads.length > READ_FILES_FOLD_AT ? (
@@ -682,7 +682,7 @@ export function PeriodDocuments({
                 : t('filesShowRead', { count: readUploads.length })}
           </Button>
         ) : null}
-      </section>
+      </Panel>
 
       <Section
         id={reviewSectionId}
@@ -746,30 +746,7 @@ function StatusTile({
   detail: string | null
   tone?: 'default' | 'warning' | 'danger'
 }) {
-  return (
-    <div className="rounded-container border border-line bg-surface-raised px-4 py-3">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-        {label}
-      </dt>
-      <dd className="mt-0.5 text-lg font-semibold text-ink tabular-nums">
-        {value}
-      </dd>
-      {detail ? (
-        <dd
-          className={cn(
-            'text-sm',
-            tone === 'danger'
-              ? 'font-semibold text-danger'
-              : tone === 'warning'
-                ? 'font-semibold text-warning'
-                : 'text-ink-muted',
-          )}
-        >
-          {detail}
-        </dd>
-      ) : null}
-    </div>
-  )
+  return <MetricTile label={label} value={value} detail={detail} tone={tone} />
 }
 
 function ExtractionStatusLine({ upload }: { upload: Upload }) {
@@ -777,26 +754,22 @@ function ExtractionStatusLine({ upload }: { upload: Upload }) {
   switch (upload.extractionStatus) {
     case 'Pending':
       return (
-        <p className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
-          <Clock className="size-4" strokeWidth={2} aria-hidden />
+        <p className="flex items-center gap-1.5 text-ui text-ink-muted">
+          <Icon as={Clock} />
           {t('extractionPending')}
         </p>
       )
     case 'Running':
       return (
-        <p className="inline-flex items-center gap-1.5 text-sm text-accent">
-          <Loader2
-            className="size-4 animate-spin"
-            strokeWidth={2}
-            aria-hidden
-          />
+        <p className="flex items-center gap-1.5 text-ui text-accent">
+          <Icon as={Loader2} className="animate-spin" />
           {t('extractionRunning')}
         </p>
       )
     case 'Completed':
       return (
-        <p className="inline-flex items-center gap-1.5 text-sm text-success">
-          <CheckCircle2 className="size-4" strokeWidth={2} aria-hidden />
+        <p className="flex items-center gap-1.5 text-ui text-success">
+          <Icon as={CheckCircle2} />
           {upload.documentsCount === 1
             ? t('extractionCompletedOne')
             : t('extractionCompleted', { count: upload.documentsCount })}
@@ -804,9 +777,9 @@ function ExtractionStatusLine({ upload }: { upload: Upload }) {
       )
     case 'Failed':
       return (
-        <div className="text-sm text-danger">
-          <p className="inline-flex items-center gap-1.5 font-semibold">
-            <AlertCircle className="size-4" strokeWidth={2} aria-hidden />
+        <div className="text-ui text-danger">
+          <p className="flex items-center gap-1.5 font-semibold">
+            <Icon as={AlertCircle} />
             {t('extractionFailed')}
           </p>
           {upload.extractionError ? (

@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <rect width="512" height="512" rx="112" fill="#24513f"/>
-  <text x="256" y="268" text-anchor="middle" dominant-baseline="middle" font-family="Bitter, Georgia, 'Times New Roman', serif" font-weight="700" font-size="320" fill="#f7f5ef">H</text>
+  <!-- Bitter Bold "A" as an outline: image files cannot load the web font. -->
+  <path d="M351.75 345.93 340.11 335.56 367.16 344.36V367H276.91V344.36L304.27 336.5L299.87 342.79L287.29 301.91L294.21 307.57H211.19L216.54 302.22L203.02 342.16L201.76 337.44L226.91 344.36V367H144.84V344.36L170.94 336.18L160.88 344.99L235.09 146.26L281.31 145ZM222.51 282.41 219.37 276.44H286.97L282.57 283.36L249.87 169.84H260.25Z" fill="#f7f5ef"/>
 </svg>

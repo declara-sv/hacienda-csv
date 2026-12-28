@@ -17,12 +17,10 @@ export function PageHeader({
   return (
     <header className="rise flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0 space-y-1">
-        <h1 className="font-title text-2xl leading-tight font-semibold text-ink md:text-[1.75rem]">
-          {title}
-        </h1>
-        {meta ? <div className="text-sm text-ink-muted">{meta}</div> : null}
+        <h1 className="font-title text-page font-semibold text-ink">{title}</h1>
+        {meta ? <div className="text-ui text-ink-muted">{meta}</div> : null}
         {description ? (
-          <p className="max-w-[60ch] text-base text-ink-muted">{description}</p>
+          <p className="max-w-[60ch] text-body text-ink-muted">{description}</p>
         ) : null}
       </div>
       {actions ? (
@@ -51,11 +49,11 @@ export function Section({
 }: SectionProps) {
   return (
     <section id={id} className={cn('scroll-mt-40', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-ink">{title}</h2>
+          <h2 className="text-section font-semibold text-ink">{title}</h2>
           {description ? (
-            <p className="text-sm text-ink-muted">{description}</p>
+            <p className="text-ui text-ink-muted">{description}</p>
           ) : null}
         </div>
         {actions ? (
